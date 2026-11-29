@@ -1,0 +1,446 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101a30">
+<title>StudyMate</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #f3f5fa;
+  color: #18243a;
+}
+
+header {
+  background: #101a30;
+  color: white;
+  padding: 25px 20px 35px;
+  border-radius: 0 0 25px 25px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 27px;
+}
+
+header p {
+  color: #b8c5da;
+  font-size: 13px;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 18px;
+}
+
+.card {
+  background: white;
+  border-radius: 17px;
+  padding: 18px;
+  margin-bottom: 15px;
+  box-shadow: 0 3px 15px #17243a0a;
+}
+
+.label {
+  color: #718096;
+  font-size: 13px;
+}
+
+.big {
+  font-size: 32px;
+  font-weight: 800;
+  margin: 8px 0;
+}
+
+.progress {
+  height: 10px;
+  background: #e9edf4;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.bar {
+  height: 100%;
+  background: #527cf4;
+  width: 0%;
+  transition: .3s;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  border: none;
+  border-radius: 11px;
+  padding: 12px 17px;
+  background: #527cf4;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #edf1fa;
+  color: #33415c;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce2ed;
+  border-radius: 10px;
+  background: white;
+  margin: 7px 0 13px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.timer {
+  font-size: 43px;
+  font-weight: 800;
+  text-align: center;
+  margin: 20px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+h2 {
+  font-size: 17px;
+  margin-top: 0;
+}
+
+.record {
+  padding: 13px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.record:last-child {
+  border: none;
+}
+
+nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+nav button {
+  flex: 1;
+}
+
+.small {
+  font-size: 12px;
+  color: #7b8799;
+}
+
+footer {
+  text-align: center;
+  color: #8994a6;
+  padding: 20px;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>📚 StudyMate</h1>
+  <p>毎日の努力を、未来の自分へ。</p>
+  <div id="today"></div>
+</header>
+
+<main>
+
+  <nav>
+    <button onclick="showPage('home')">ホーム</button>
+    <button class="secondary" onclick="showPage('record')">勉強記録</button>
+  </nav>
+
+  <section id="home">
+
+    <div class="card">
+      <div class="label">今日の勉強時間</div>
+      <div class="big" id="todayTime">0時間0分</div>
+      <div class="label" id="goalText">目標 3時間</div>
+      <div class="progress">
+        <div class="bar" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⏱ 勉強タイマー</h2>
+      <label class="small">勉強する教科</label>
+      <select id="timerSubject">
+        <option>数学</option>
+        <option>英語</option>
+        <option>国語</option>
+        <option>理科</option>
+        <option>社会</option>
+        <option>その他</option>
+      </select>
+
+      <div class="timer" id="timer">00:00:00</div>
+
+      <div class="row">
+        <button onclick="startTimer()" id="startBtn">スタート</button>
+        <button class="secondary" onclick="stopTimer()">終了・保存</button>
+      </div>
+      <p class="small">終了すると勉強時間が自動で記録されるよ。</p>
+    </div>
+
+    <div class="card">
+      <h2>🎯 1日の目標</h2>
+      <div class="row">
+        <input type="number" id="goalInput" min="1" max="24" value="3">
+        <button onclick="saveGoal()">設定</button>
+      </div>
+      <p class="small">目標時間を入力して設定しよう。</p>
+    </div>
+
+    <div class="card">
+      <h2>📖 今日の勉強記録</h2>
+      <div id="todayRecords"></div>
+    </div>
+
+  </section>
+
+  <section id="record" style="display:none">
+
+    <div class="card">
+      <h2>✏️ 勉強時間を記録</h2>
+
+      <label class="small">教科</label>
+      <select id="subject">
+        <option>数学</option>
+        <option>英語</option>
+        <option>国語</option>
+        <option>理科</option>
+        <option>社会</option>
+        <option>その他</option>
+      </select>
+
+      <label class="small">勉強時間（分）</label>
+      <input type="number" id="minutes" min="1" placeholder="例：60">
+
+      <button onclick="addRecord()" style="width:100%">
+        記録を追加する
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>📊 これまでの記録</h2>
+      <div id="allRecords"></div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  StudyMate © 2026
+</footer>
+
+<script>
+const today = () => {
+  const d = new Date();
+  return d.getFullYear() + "-" +
+    String(d.getMonth()+1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0");
+};
+
+let records = JSON.parse(
+  localStorage.getItem("studyRecords") || "[]"
+);
+
+let goal = Number(
+  localStorage.getItem("studyGoal") || 3
+);
+
+let seconds = 0;
+let timerInterval = null;
+let startedAt = null;
+
+document.getElementById("today").textContent =
+  new Date().toLocaleDateString("ja-JP", {
+    year:"numeric",
+    month:"long",
+    day:"numeric",
+    weekday:"long"
+  });
+
+function save() {
+  localStorage.setItem(
+    "studyRecords",
+    JSON.stringify(records)
+  );
+}
+
+function formatTime(minutes) {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h + "時間" + m + "分";
+}
+
+function showPage(page) {
+  document.getElementById("home").style.display =
+    page === "home" ? "block" : "none";
+
+  document.getElementById("record").style.display =
+    page === "record" ? "block" : "none";
+
+  render();
+}
+
+function render() {
+  const daily = records.filter(r => r.date === today());
+  const total = daily.reduce((sum,r) => sum + r.minutes,0);
+
+  document.getElementById("todayTime").textContent =
+    formatTime(total);
+
+  document.getElementById("goalText").textContent =
+    "目標 " + goal + "時間";
+
+  document.getElementById("goalInput").value = goal;
+
+  document.getElementById("progressBar").style.width =
+    Math.min(total / (goal * 60) * 100,100) + "%";
+
+  document.getElementById("todayRecords").innerHTML =
+    daily.length
+    ? daily.map(r => `
+      <div class="record row">
+        <span>${r.subject}</span>
+        <strong>${formatTime(r.minutes)}</strong>
+      </div>
+    `).join("")
+    : '<p class="small">まだ記録がありません。</p>';
+
+  document.getElementById("allRecords").innerHTML =
+    records.length
+    ? [...records].reverse().map(r => `
+      <div class="record row">
+        <div>
+          <strong>${r.subject}</strong>
+          <div class="small">${r.date}</div>
+        </div>
+        <strong>${formatTime(r.minutes)}</strong>
+      </div>
+    `).join("")
+    : '<p class="small">記録がありません。</p>';
+}
+
+function saveGoal() {
+  const value = Number(
+    document.getElementById("goalInput").value
+  );
+
+  if (!Number.isInteger(value) || value < 1 || value > 24) {
+    alert("1〜24時間で設定してください。");
+    return;
+  }
+
+  goal = value;
+  localStorage.setItem("studyGoal",goal);
+  render();
+  alert("目標を保存しました！");
+}
+
+function addRecord() {
+  const subject = document.getElementById("subject").value;
+  const minutes = Number(document.getElementById("minutes").value);
+
+  if (!Number.isInteger(minutes) || minutes < 1) {
+    alert("1分以上の時間を入力してください。");
+    return;
+  }
+
+  records.push({
+    subject,
+    minutes,
+    date: today()
+  });
+
+  save();
+  document.getElementById("minutes").value = "";
+  render();
+  alert("勉強記録を保存しました！");
+}
+
+function updateTimer() {
+  if (!startedAt) return;
+
+  seconds = Math.floor((Date.now() - startedAt) / 1000);
+
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+
+  document.getElementById("timer").textContent =
+    [h,m,s].map(n => String(n).padStart(2,"0")).join(":");
+}
+
+function startTimer() {
+  if (timerInterval) return;
+
+  startedAt = Date.now() - seconds * 1000;
+  timerInterval = setInterval(updateTimer,1000);
+
+  document.getElementById("startBtn").textContent = "計測中...";
+}
+
+function stopTimer() {
+  if (!timerInterval) {
+    alert("タイマーは動いていません。");
+    return;
+  }
+
+  clearInterval(timerInterval);
+  timerInterval = null;
+
+  updateTimer();
+
+  const minutes = Math.floor(seconds / 60);
+
+  if (minutes >= 1) {
+    records.push({
+      subject: document.getElementById("timerSubject").value,
+      minutes,
+      date: today()
+    });
+
+    save();
+  }
+
+  seconds = 0;
+  startedAt = null;
+
+  document.getElementById("timer").textContent = "00:00:00";
+  document.getElementById("startBtn").textContent = "スタート";
+
+  render();
+  alert(minutes >= 1
+    ? minutes + "分の勉強を記録しました！"
+    : "1分未満のため記録しませんでした。");
+}
+
+render();
+</script>
+
+</body>
+</html>
